@@ -1,0 +1,35 @@
+# Nome do workflow (aparece lá na aba "Actions" do GitHub)
+name: Python Agent CI
+
+# Aqui definimos em quais momentos esse workflow vai rodar
+on:
+  push:                       # Quando você fizer "git push" para o GitHub
+    branches: ["main"]        # Somente se for na branch principal (main)
+  pull_request:               # Quando abrir um Pull Request
+    branches: ["main"]        # Também apenas se o PR for para a main
+
+# Agora definimos os "jobs", ou seja, tarefas que o workflow deve executar
+jobs:
+  build:                      # Nome do job (poderia ser qualquer nome)
+    runs-on: ubuntu-latest    # GitHub vai criar uma máquina virtual Ubuntu limpa
+
+    steps:                    # Dentro do job, temos os "steps" (passos)
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4  # Baixa seu código do GitHub para a máquina virtual
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5 # Instala e configura o Python na máquina
+        with:
+          python-version: "3.12"      # Define a versão do Python que será usada
+
+      - name: Instalar dependências
+        run: |                       # Tudo abaixo será rodado em bash
+          python -m pip install --upgrade pip  # Atualiza o pip
+          pip install uv                        # Instala o "uv", seu gerenciador
+          uv sync                              # Baixa as dependências listadas
+
+      - name: Rodar aplicação de exemplo
+        run: |
+          echo "Aqui você poderia rodar seu main.py"
+          # python main.py
+          # (o comando acima está comentado, você pode descomentar quando quiser rodar seu código)
